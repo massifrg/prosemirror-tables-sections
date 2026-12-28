@@ -1,6 +1,8 @@
 import ist from 'ist';
 import { Command, EditorState, Transaction } from 'prosemirror-state';
-import { Node } from 'prosemirror-model';
+import { Node, Schema } from 'prosemirror-model';
+import { schema as baseSchema } from 'prosemirror-schema-basic';
+import { EditorView } from 'prosemirror-view';
 import { describe, it } from 'vitest';
 
 import {
@@ -54,6 +56,9 @@ import {
   makeBody,
   makeHead,
   makeFoot,
+  CellSelection,
+  setRelativeColumnWidths,
+  tableNodes,
 } from '../src/';
 import { logNode } from './log';
 
@@ -1420,4 +1425,128 @@ describe('makeFoot', () => {
     );
     test(d, makeFoot, d);
   });
+});
+
+describe('setRelativeColumnWidths', () => {
+  function createView(state: EditorState) {
+    const mount = document.createElement('div');
+    document.body.appendChild(mount);
+    const view = new EditorView(mount, {
+      state,
+      nodeViews: {
+        table() {
+          const dom = document.createElement('div');
+          const contentDOM = document.createElement('table');
+          contentDOM.style.width = '600px';
+          dom.appendChild(contentDOM);
+          return { dom, contentDOM };
+        },
+      },
+    });
+    return { view, mount };
+  }
+
+  function test(
+    relativeWidths: number[],
+    minWidth: number | undefined,
+    expected: Node,
+  ) {
+    const tableDoc = doc(table(tbody(tr(cAnchor, c11, c11))));
+    let state = EditorState.create({
+      doc: tableDoc,
+      selection: selectionFor(tableDoc),
+    });
+    const { view, mount } = createView(state);
+    const ran = setRelativeColumnWidths(relativeWidths, minWidth)(
+      state,
+      (tr) => {
+        state = state.apply(tr);
+        view.updateState(state);
+      },
+      view,
+    );
+    ist(ran, true);
+    ist(state.doc, expected, eq);
+    view.destroy();
+    mount.remove();
+  }
+
+  it('sets column widths from the rendered table width', () =>
+    test(
+      [0.2, 0.6, 0.2],
+      undefined,
+      doc(
+        table(
+          tbody(
+            tr(
+              td({ colwidth: [120] }, p('x')),
+              td({ colwidth: [360] }, p('x')),
+              td({ colwidth: [120] }, p('x')),
+            ),
+          ),
+        ),
+      ),
+    ));
+
+  it('stores proportions on tables with relative column widths', () => {
+    const relativeSchema = new Schema({
+      nodes: baseSchema.spec.nodes.append(
+        tableNodes({
+          tableGroup: 'block',
+          cellContent: 'block+',
+          cellAttributes: {},
+          relativeColWidths: true,
+        }),
+      ),
+      marks: baseSchema.spec.marks,
+    });
+    const cell = () => relativeSchema.nodes.table_cell.createAndFill()!;
+    const row = relativeSchema.nodes.table_row.createAndFill(null, [
+      cell(),
+      cell(),
+      cell(),
+    ])!;
+    const body = relativeSchema.nodes.table_body.createAndFill(null, row)!;
+    const table = relativeSchema.nodes.table.createAndFill(null, body)!;
+    const doc = relativeSchema.nodes.doc.create(null, table);
+    let state = EditorState.create({
+      doc,
+      selection: CellSelection.create(doc, 3),
+    });
+    const { view, mount } = createView(state);
+
+    const ran = setRelativeColumnWidths([0.2, 0.6, 0.2])(
+      state,
+      (tr) => {
+        state = state.apply(tr);
+        view.updateState(state);
+      },
+      view,
+    );
+
+    ist(ran, true);
+    ist(state.doc.firstChild?.attrs.colwidth[0], 0.2);
+    ist(state.doc.firstChild?.attrs.colwidth[1], 0.6);
+    ist(state.doc.firstChild?.attrs.colwidth[2], 0.2);
+    ist(state.doc.firstChild?.attrs.width, 600);
+    view.destroy();
+    mount.remove();
+  });
+
+  it('respects the minimum column width', () =>
+    test(
+      [0.1, 0.1, 0.8],
+      100,
+      doc(
+        table(
+          tbody(
+            tr(
+              td({ colwidth: [100] }, p('x')),
+              td({ colwidth: [100] }, p('x')),
+              td({ colwidth: [480] }, p('x')),
+            ),
+          ),
+        ),
+      ),
+    ));
 });

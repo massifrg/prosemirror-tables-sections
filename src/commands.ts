@@ -1476,13 +1476,14 @@ export function setRelativeColumnWidths(
       const tableStart = $head.start(depth);
       let widths = relwidths.map((rw) => Math.round(rw * tableWidth));
       if (minwidth) widths = widths.map((w) => (w < minwidth ? minwidth : w));
-      const tr = updateColumnWidthsTransaction(
-        state,
-        table,
-        tableStart,
-        0,
-        widths,
-      );
+      const tr =
+        'colwidth' in table.attrs
+          ? state.tr.setNodeMarkup(tableStart - 1, null, {
+              ...table.attrs,
+              colwidth: widths.map((width) => width / tableWidth),
+              width: tableWidth,
+            })
+          : updateColumnWidthsTransaction(state, table, tableStart, 0, widths);
       if (tr.docChanged) dispatch(tr);
     }
     return true;
