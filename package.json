@@ -13,6 +13,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./pandoc": {
+      "types": "./dist/pandoc.d.ts",
+      "import": "./dist/pandoc.js",
+      "require": "./dist/pandoc.cjs"
+    },
     "./style/tables.css": "./style/tables.css"
   },
   "license": "MIT",
@@ -53,10 +58,12 @@
   "scripts": {
     "dev": "vite demo",
     "build_demo": "vite build demo",
+    "dev_pandocdemo": "vite pandocdemo",
+    "build_pandocdemo": "vite build pandocdemo",
     "typecheck": "tsc --noEmit",
     "test": "vitest --environment happy-dom",
-    "build": "tsup",
-    "watch": "tsup --watch",
+    "build": "tsup src/index.ts src/pandoc.ts",
+    "watch": "tsup src/index.ts src/pandoc.ts --watch",
     "build_readme": "builddocs --name tables-sections --format markdown --main src/README.md src/index.ts > README.md",
     "format": "prettier --write .",
     "lint": "eslint ./src/ ./test/ && prettier --check ."
