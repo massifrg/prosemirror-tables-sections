@@ -25,6 +25,18 @@ to show a simple demo of how the module can be used.
 
 ## Changelog
 
+Version 0.7.0.
+
+Adds optional relative column widths. Set `relativeColWidths` in `tableNodes`
+and `columnResizing` to store column proportions on the table and persist them
+through `data-colwidth` and `data-width`. `setRelativeColumnWidths` supports
+this mode, and column resizing now has a separate default cell-width option and
+can use a custom or no table node view.
+
+Fixes table pasting, including pastes that intersect spanning cells, and fixes
+adding rows or body sections at table and section ends. Also fixes arrow
+navigation at table boundaries and updates the ProseMirror dependencies.
+
 Version 0.6.3.
 
 It fixes a nasty bug in the detection of table problems (e.g. missing or colliding cells),
@@ -509,11 +521,20 @@ A table map describes the structure of a given table. To avoid
 
  * **`handleWidth`**`?: number`
 
- * **`cellMinWidth`**`?: number`
+ * **`cellMinWidth`**`?: number`\
+   Minimum width of a cell /column. The column cannot be resized smaller than this.
+
+ * **`defaultCellMinWidth`**`?: number`\
+   The default minWidth of a cell / column when it doesn't have an explicit width (i.e.: it has not been resized manually)
 
  * **`lastColumnResizable`**`?: boolean`
 
- * **`View`**`?: {new (node: Node, cellMinWidth: number, view: EditorView, getPos: fn() → number | undefined) → NodeView}`
+ * **`relativeColWidths`**`?: boolean`
+
+ * **`View`**`?: {new (node: Node, cellMinWidth: number, view: EditorView, relativeWidths: boolean, getPos: fn() → number | undefined) → NodeView}`\
+   A custom node view for the rendering table nodes. By default, the plugin
+      * uses the {@link TableView} class. You can explicitly set this to `null` to
+      * not use a custom node view.
 
 
 ### type Dragging
@@ -578,6 +599,9 @@ A table map describes the structure of a given table. To avoid
  * **`cellAttributes`**`: Object`\
    Additional attributes to add to cells. Maps attribute names to
       * objects with the following properties:
+
+ * **`relativeColWidths`**`?: boolean`\
+   Column widths are relative (shares of the table width).
 
 
  * type **`TableRole`**

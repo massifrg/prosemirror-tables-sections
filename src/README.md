@@ -25,6 +25,18 @@ to show a simple demo of how the module can be used.
 
 ## Changelog
 
+Version 0.7.0.
+
+Adds optional relative column widths. Set `relativeColWidths` in `tableNodes`
+and `columnResizing` to store column proportions on the table and persist them
+through `data-colwidth` and `data-width`. `setRelativeColumnWidths` supports
+this mode, and column resizing now has a separate default cell-width option and
+can use a custom or no table node view.
+
+Fixes table pasting, including pastes that intersect spanning cells, and fixes
+adding rows or body sections at table and section ends. Also fixes arrow
+navigation at table boundaries and updates the ProseMirror dependencies.
+
 Version 0.6.3.
 
 It fixes a nasty bug in the detection of table problems (e.g. missing or colliding cells),
