@@ -574,7 +574,7 @@ export function addBodyAfter(
   if (lastSection === map.sectionRows.length - 1 && tableHasFoot(table))
     return false;
   if (dispatch) {
-    let pos = tableStart - 1,
+    let pos = tableStart,
       s = -1;
     for (let i = 0; i < table.childCount; i++) {
       const child = table.child(i);
