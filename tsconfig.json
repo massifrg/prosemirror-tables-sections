@@ -11,7 +11,8 @@
     "declarationMap": true,
     "declarationDir": ".",
     "noEmitOnError": false,
-    "moduleResolution": "node"
+    "moduleResolution": "node",
+    "ignoreDeprecations": "6.0"
   },
   "include": ["./"],
   "exclude": ["node_modules/"]
