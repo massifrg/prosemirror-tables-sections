@@ -234,7 +234,8 @@ export function addRow(
 ): Transaction {
   let rPos = rowPos(table, row) + tableStart;
   // if adding a row after the last of a section, insert at the end of the same section
-  if (bottom === row && isRowLastInSection(table, row - 1)) rPos -= 2;
+  if (bottom === row && row < map.height && isRowLastInSection(table, row - 1))
+    rPos -= 2;
   const cells = [];
   let refRow: number | null = row > 0 ? -1 : 0;
   if (rowIsHeader(map, table, row + refRow))
