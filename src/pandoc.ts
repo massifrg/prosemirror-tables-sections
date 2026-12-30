@@ -15,7 +15,9 @@ export type {
 } from './pandocschema';
 export {
   setPandocCellAlignment,
+  setPandocComputedStyleColumnWidths,
   setPandocColumnAlignment,
+  setPandocRelativeColumnWidths,
 } from './pandoccommands';
 export {
   PandocTableView,

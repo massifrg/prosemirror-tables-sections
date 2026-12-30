@@ -136,6 +136,23 @@ describe('Pandoc column sizing and alignment', () => {
     ist(clamped.tableWidth, 300);
   });
 
+  it('limits table-edge resizing to the available container width', () => {
+    const clamped = resizePandocWidthsAtTableEdge(
+      [100, 200, 100],
+      200,
+      25,
+      450,
+    );
+    ist(clamped.tableWidth, 450);
+    expect(
+      clamped.widths.reduce((sum, width) => sum + width, 0),
+    ).toBeLessThanOrEqual(450);
+
+    const narrow = resizePandocWidthsAtTableEdge([100, 100, 100], 0, 150, 300);
+    ist(narrow.tableWidth, 300);
+    ist(JSON.stringify(narrow.widths), JSON.stringify([100, 100, 100]));
+  });
+
   it('uses cell alignment, then the starting column, then the plugin default', () => {
     ist(
       resolvePandocCellAlignment('AlignRight', 'AlignLeft', 'AlignCenter'),
@@ -169,6 +186,25 @@ describe('Pandoc column sizing and alignment', () => {
     ist(widths[2], 100);
     ist(table.style.width, '400px');
     ist(table.hasAttribute('data-width'), false);
+  });
+
+  it('fits oversized colspecs within the container width', () => {
+    const node = makeTable([
+      { alignment: 'AlignLeft', colwidth: 0.75 },
+      { alignment: 'AlignCenter', colwidth: 0.75 },
+      { alignment: 'AlignRight', colwidth: 0.75 },
+    ]);
+    const table = document.createElement('table');
+
+    updatePandocColumns(node, table, 50, 400, undefined, 400);
+
+    const widths = Array.from(table.querySelectorAll('col')).map((col) =>
+      parseFloat(col.style.width),
+    );
+    expect(widths.reduce((sum, width) => sum + width, 0)).toBeLessThanOrEqual(
+      400,
+    );
+    ist(table.style.width, '400px');
   });
 
   it('uses body metadata to mark leading rows and cells as headers', () => {

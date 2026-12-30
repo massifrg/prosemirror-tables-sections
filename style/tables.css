@@ -1,24 +1,23 @@
 .ProseMirror .tableWrapper {
-  overflow-x: auto;
+  overflow-x: visible;
 }
 .ProseMirror table {
   border-collapse: collapse;
   table-layout: fixed;
-  overflow: hidden;
 }
 .ProseMirror table > caption {
   background-color: #888;
   color: white;
   font-weight: bold;
 }
-.ProseMirror table > thead,
-.ProseMirror table > tfoot {
+.ProseMirror table > thead > tr > :first-child,
+.ProseMirror table > tfoot > tr > :first-child {
   border-left: 1rem solid #ccc;
 }
-.ProseMirror table > tbody:nth-child(odd) {
+.ProseMirror table > tbody:nth-child(odd) > tr > :first-child {
   border-left: 1rem solid #ffffd0;
 }
-.ProseMirror table > tbody:nth-child(even) {
+.ProseMirror table > tbody:nth-child(even) > tr > :first-child {
   border-left: 1rem solid #d0ffff;
 }
 .ProseMirror td,

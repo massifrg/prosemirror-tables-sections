@@ -35,14 +35,24 @@ export class PandocTableView implements NodeView {
     this.resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         if (entry.target === this.dom && entry.contentRect.width > 0) {
+          const containerWidth = entry.contentRect.width;
           if (preservedTableWidths.has(this.contentDOM)) {
-            updatePandocColumns(this.node, this.contentDOM, this.cellMinWidth);
+            updatePandocColumns(
+              this.node,
+              this.contentDOM,
+              this.cellMinWidth,
+              undefined,
+              undefined,
+              containerWidth,
+            );
           } else {
             updatePandocColumns(
               this.node,
               this.contentDOM,
               this.cellMinWidth,
-              entry.contentRect.width,
+              containerWidth,
+              undefined,
+              containerWidth,
             );
           }
         }
@@ -54,7 +64,14 @@ export class PandocTableView implements NodeView {
   update(node: ProsemirrorNode): boolean {
     if (node.type !== this.node.type) return false;
     this.node = node;
-    updatePandocColumns(node, this.contentDOM, this.cellMinWidth);
+    updatePandocColumns(
+      node,
+      this.contentDOM,
+      this.cellMinWidth,
+      undefined,
+      undefined,
+      this.dom.clientWidth || undefined,
+    );
     return true;
   }
 
@@ -99,6 +116,7 @@ export function updatePandocColumns(
   defaultCellMinWidth: number,
   availableWidth?: number,
   widthOverrides?: readonly number[],
+  maxWidth?: number,
 ): void {
   const columnCount = TableMap.get(node).width;
   if (!columnCount) return;
@@ -120,13 +138,22 @@ export function updatePandocColumns(
     automaticCount > 0 && remainingShare > 0
       ? (remainingShare * tableWidth) / automaticCount
       : defaultCellMinWidth;
-  const widths = colspecs.map((colspec, index) =>
+  const requestedWidths = colspecs.map((colspec, index) =>
     widthOverrides?.[index] != null
       ? widthOverrides[index]
       : colspec.colwidth > 0
         ? colspec.colwidth * tableWidth
         : automaticWidth,
   );
+  const requestedTotal = requestedWidths.reduce(
+    (total, width) => total + width,
+    0,
+  );
+  const scale =
+    positiveWidth(maxWidth) && requestedTotal > maxWidth
+      ? maxWidth / requestedTotal
+      : 1;
+  const widths = requestedWidths.map((width) => width * scale);
   const totalWidth = widths.reduce((total, width) => total + width, 0);
   const colgroup = getColgroup(table);
   let col = colgroup.firstElementChild as HTMLElement | null;
@@ -195,11 +222,19 @@ export function resizePandocWidthsAtTableEdge(
   widths: readonly number[],
   delta: number,
   minWidth: number,
+  maxWidth?: number,
 ): PandocResizedWidths {
-  const tableWidth = Math.max(
-    widths.length * minWidth,
+  const effectiveMinWidth =
+    positiveWidth(maxWidth) && maxWidth < widths.length * minWidth
+      ? maxWidth / widths.length
+      : minWidth;
+  const desiredWidth = Math.max(
+    widths.length * effectiveMinWidth,
     sumWidths(widths) + delta,
   );
+  const tableWidth = positiveWidth(maxWidth)
+    ? Math.min(maxWidth, desiredWidth)
+    : desiredWidth;
   let remainingWidth = tableWidth;
   let remainingWeight = sumWidths(widths);
   const resized = Array(widths.length).fill(0) as number[];
@@ -208,7 +243,8 @@ export function resizePandocWidthsAtTableEdge(
 
   while (activeColumns.length) {
     const belowMin = activeColumns.filter(
-      (index) => (remainingWidth * widths[index]) / remainingWeight < minWidth,
+      (index) =>
+        (remainingWidth * widths[index]) / remainingWeight < effectiveMinWidth,
     );
     if (!belowMin.length) {
       for (const index of activeColumns) {
@@ -218,9 +254,9 @@ export function resizePandocWidthsAtTableEdge(
     }
 
     for (const index of belowMin) {
-      resized[index] = minWidth;
+      resized[index] = effectiveMinWidth;
       constrainedColumns[index] = true;
-      remainingWidth -= minWidth;
+      remainingWidth -= effectiveMinWidth;
       remainingWeight -= widths[index];
     }
     activeColumns = activeColumns.filter((index) => !belowMin.includes(index));

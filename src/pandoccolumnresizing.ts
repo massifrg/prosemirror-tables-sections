@@ -53,6 +53,7 @@ type PandocDragging = {
   startWidths: number[];
   column: number;
   rightEdge: boolean;
+  maxWidth?: number;
 };
 
 class PandocResizeState {
@@ -365,6 +366,7 @@ function handleMouseDown(
         startWidths: context.widths,
         column: context.column,
         rightEdge: context.column === context.map.width - 1,
+        maxWidth: context.containerWidth,
       },
     } satisfies ResizeAction),
   );
@@ -382,9 +384,7 @@ function handleMouseDown(
         resized,
         defaultCellMinWidth,
       );
-      if (current.dragging.rightEdge) {
-        preserveCurrentTableWidth(view, current.activeHandle);
-      }
+      preserveCurrentTableWidth(view, current.activeHandle);
       updateColSpecWidths(
         view,
         current.activeHandle,
@@ -421,6 +421,7 @@ function handleMouseDown(
       startWidths: context.widths,
       column: context.column,
       rightEdge: context.column === context.map.width - 1,
+      maxWidth: context.containerWidth,
     },
     event,
     cellMinWidth,
@@ -431,9 +432,7 @@ function handleMouseDown(
     initialResize,
     defaultCellMinWidth,
   );
-  if (context.column === context.map.width - 1) {
-    preserveCurrentTableWidth(view, pluginState.activeHandle);
-  }
+  preserveCurrentTableWidth(view, pluginState.activeHandle);
 
   win.addEventListener('mouseup', finish);
   win.addEventListener('mousemove', move);
@@ -456,6 +455,7 @@ function resizeContext(view: EditorView, cellPos: number) {
     map,
     column: map.colCount($cell.pos - tableStart) + cell.attrs.colspan - 1,
     widths: getColgroupWidths(tableDOM),
+    containerWidth: getTableContainerWidth(tableDOM),
   };
 }
 
@@ -466,7 +466,12 @@ function resizedWidths(
 ): PandocResizedWidths {
   const delta = event.clientX - dragging.startX;
   return dragging.rightEdge
-    ? resizePandocWidthsAtTableEdge(dragging.startWidths, delta, cellMinWidth)
+    ? resizePandocWidthsAtTableEdge(
+        dragging.startWidths,
+        delta,
+        cellMinWidth,
+        dragging.maxWidth,
+      )
     : resizePandocWidthsAtBoundary(
         dragging.startWidths,
         dragging.column,
@@ -531,8 +536,9 @@ function displayResizedWidths(
     context.table,
     context.tableDOM,
     defaultCellMinWidth,
-    undefined,
+    resized.tableWidth,
     resized.widths,
+    context.containerWidth,
   );
 }
 
@@ -548,6 +554,14 @@ function findTableDOM(
   let dom: Node | null = view.domAtPos(tableContentStart).node;
   while (dom && dom.nodeName !== 'TABLE') dom = dom.parentNode;
   return dom as HTMLTableElement | null;
+}
+
+function getTableContainerWidth(table: HTMLTableElement): number | undefined {
+  const container = table.parentElement;
+  if (!container) return undefined;
+  const width =
+    container.clientWidth || container.getBoundingClientRect().width;
+  return width > 0 ? width : undefined;
 }
 
 function edgeCell(

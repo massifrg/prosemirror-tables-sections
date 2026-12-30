@@ -11,12 +11,37 @@ import { Command, EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { buildMenuItems, exampleSetup } from 'prosemirror-example-setup';
 import { Dropdown, MenuItem } from 'prosemirror-menu';
-import { fixTables, goToNextCell, tableEditing } from '../src';
+import {
+  addBodyAfter,
+  addBodyBefore,
+  addCaption,
+  addColumnAfter,
+  addColumnBefore,
+  addRowAfter,
+  addRowBefore,
+  addTableFoot,
+  addTableHead,
+  deleteCaption,
+  deleteColumn,
+  deleteRow,
+  deleteSection,
+  deleteTable,
+  fixTables,
+  goToNextCell,
+  makeBody,
+  makeFoot,
+  makeHead,
+  mergeCells,
+  splitCell,
+  tableEditing,
+} from '../src';
 import {
   pandocColumnResizing,
   pandocTableNodes,
   setPandocCellAlignment,
   setPandocColumnAlignment,
+  setPandocComputedStyleColumnWidths,
+  setPandocRelativeColumnWidths,
 } from '../src/pandoc';
 
 const schema = new Schema({
@@ -40,6 +65,33 @@ function item(label: string, command: Command): MenuItem {
 }
 
 const tableMenu = [
+  item(
+    'Set column widths with getComputedStyle',
+    setPandocComputedStyleColumnWidths,
+  ),
+  item(
+    'Set column widths to 20%, 60%, 20%',
+    setPandocRelativeColumnWidths([0.2, 0.6, 0.2]),
+  ),
+  item('Add table caption', addCaption),
+  item('Delete table caption', deleteCaption),
+  item('Add table head', addTableHead),
+  item('Add table foot', addTableFoot),
+  item('Insert body before', addBodyBefore),
+  item('Insert body after', addBodyAfter),
+  item('Make new body with selected rows', makeBody),
+  item('Make head with selected rows', makeHead),
+  item('Make foot with selected rows', makeFoot),
+  item('Insert column before', addColumnBefore),
+  item('Insert column after', addColumnAfter),
+  item('Delete column', deleteColumn),
+  item('Insert row before', addRowBefore),
+  item('Insert row after', addRowAfter),
+  item('Delete row', deleteRow),
+  item('Delete section', deleteSection),
+  item('Delete table', deleteTable),
+  item('Merge cells', mergeCells),
+  item('Split cell', splitCell),
   item(
     'Current column aligned to the left',
     setPandocColumnAlignment('AlignLeft'),
