@@ -191,6 +191,33 @@ export function updatePandocTableColumns(
   table.style.minWidth = '';
 }
 
+export function fitPandocTableViewToContainer(
+  node: ProsemirrorNode,
+  table: HTMLTableElement,
+  containerWidth: number,
+): boolean {
+  const columnCount = TableMap.get(node).width;
+  if (!columnCount || !positiveWidth(containerWidth)) return false;
+
+  const currentWidths = getColgroupWidths(table).slice(0, columnCount);
+  const currentTotal = sumWidths(currentWidths);
+  const widths =
+    currentWidths.length === columnCount && positiveWidth(currentTotal)
+      ? currentWidths.map((width) => (width * containerWidth) / currentTotal)
+      : Array(columnCount).fill(containerWidth / columnCount);
+
+  preservedTableWidths.delete(table);
+  updatePandocTableColumns(
+    node,
+    table,
+    1,
+    containerWidth,
+    widths,
+    containerWidth,
+  );
+  return true;
+}
+
 export function preservePandocTableWidth(table: HTMLTableElement): void {
   const width = parseFloat(table.style.width);
   if (positiveWidth(width)) renderedTableWidths.set(table, width);

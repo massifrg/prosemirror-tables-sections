@@ -38,6 +38,7 @@ import {
 import {
   pandocColumnResizing,
   pandocTableNodes,
+  fitPandocTableWidth,
   setCellAlignment,
   setColumnAlignment,
   setRelativeColumnWidths,
@@ -72,6 +73,7 @@ const tableMenu = [
     'Set column widths to 20%, 60%, 20%',
     setRelativeColumnWidths([0.2, 0.6, 0.2]),
   ),
+  item('Fit table to container width', fitPandocTableWidth),
   item('Add table caption', addCaption),
   item('Delete table caption', deleteCaption),
   item('Add table head', addTableHead),

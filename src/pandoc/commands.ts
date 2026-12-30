@@ -4,6 +4,36 @@ import { TableMap } from '../tablemap';
 import { isInTable, selectionCell } from '../util';
 import { normalizePandocColSpecs, PandocAlignment } from './schema';
 import { fixPandocTable } from './tablefix';
+import { fitPandocTableViewToContainer } from './tableview';
+
+/**
+ * Fit the current table's rendered width to its container without changing the
+ * editor document.
+ *
+ * @returns A command that updates the table view when an editor view is given
+ * @public
+ */
+export const fitPandocTableWidth: Command = (state, _dispatch, view) => {
+  if (!isInTable(state)) return false;
+  if (!view) return true;
+
+  const cell = selectionCell(state);
+  const table = cell.node(-2);
+  const tablePos = cell.start(-2) - 1;
+  const nodeDOM = view.nodeDOM(tablePos);
+  const tableDOM =
+    nodeDOM instanceof HTMLTableElement
+      ? nodeDOM
+      : nodeDOM instanceof HTMLElement
+        ? nodeDOM.querySelector('table')
+        : null;
+  const container = tableDOM?.parentElement;
+  if (!tableDOM || !container) return false;
+
+  const containerWidth =
+    container.clientWidth || container.getBoundingClientRect().width;
+  return fitPandocTableViewToContainer(table, tableDOM, containerWidth);
+};
 
 /**
  * Set the alignment on the current cell or every cell in a cell selection.
@@ -87,9 +117,7 @@ export function setColumnAlignment(alignment: PandocAlignment): Command {
  * @returns A command that updates the current table's column specifications
  * @public
  */
-export function setRelativeColumnWidths(
-  relativeWidths: number[],
-): Command {
+export function setRelativeColumnWidths(relativeWidths: number[]): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false;
     const cell = selectionCell(state);

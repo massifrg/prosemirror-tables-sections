@@ -887,6 +887,14 @@ Options for the Pandoc-aware column-resizing plugin.
 
 ### Commands and table normalization
 
+ * **`fitPandocTableWidth`**`: Command`\
+   Fit the current table's rendered width to its container without changing the
+    * editor document.
+    *
+    * @returns A command that updates the table view when an editor view is given
+    * @public
+
+
  * **`setCellAlignment`**`(alignment: PandocAlignment) → Command`\
    Set the alignment on the current cell or every cell in a cell selection.
     *

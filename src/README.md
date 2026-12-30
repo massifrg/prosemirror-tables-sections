@@ -334,6 +334,8 @@ Import these exports from `@massifrg/prosemirror-tables-sections/pandoc`.
 
 ### Commands and table normalization
 
+@fitPandocTableWidth
+
 @setCellAlignment
 
 @setColumnAlignment
