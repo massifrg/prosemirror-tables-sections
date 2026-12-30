@@ -1,6 +1,6 @@
 import { Node } from 'prosemirror-model';
-import { TableNodes, TableNodesOptions, tableNodes } from './schema';
-import { MutableAttrs } from './util';
+import { TableNodes, TableNodesOptions, tableNodes } from '../schema';
+import { MutableAttrs } from '../util';
 
 /**
  * An alignment value supported by Pandoc table colspecs and cells.

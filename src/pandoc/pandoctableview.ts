@@ -1,7 +1,7 @@
 import { Node as ProsemirrorNode } from 'prosemirror-model';
 import { EditorView, NodeView, ViewMutationRecord } from 'prosemirror-view';
-import { getColgroup, getColgroupWidths } from './tableview';
-import { TableMap } from './tablemap';
+import { getColgroup, getColgroupWidths } from '../tableview';
+import { TableMap } from '../tablemap';
 import {
   isPandocAlignment,
   normalizePandocColSpecs,

@@ -8,8 +8,8 @@ import { TableMap } from '../src/tablemap';
 import {
   setPandocCellAlignment,
   setPandocColumnAlignment,
-} from '../src/pandoccommands';
-import { pandocTableNodes } from '../src/pandocschema';
+} from '../src/pandoc/pandoccommands';
+import { pandocTableNodes } from '../src/pandoc/pandocschema';
 
 const schema = new Schema({
   nodes: baseSchema.spec.nodes.append(

@@ -10,9 +10,9 @@ import {
   increasePandocBodyRowHeadColumns,
   setHeadRows,
   setRowHeadColumns,
-} from '../src/pandoccommands';
-import { fixPandocTable } from '../src/pandocfix';
-import { pandocTableNodes } from '../src/pandocschema';
+} from '../src/pandoc/pandoccommands';
+import { fixPandocTable } from '../src/pandoc/pandocfix';
+import { pandocTableNodes } from '../src/pandoc/pandocschema';
 import { TableMap } from '../src/tablemap';
 
 const schema = new Schema({

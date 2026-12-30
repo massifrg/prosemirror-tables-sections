@@ -1,7 +1,7 @@
 import { Command, EditorState } from 'prosemirror-state';
-import { CellSelection } from './cellselection';
-import { TableMap } from './tablemap';
-import { isInTable, selectionCell } from './util';
+import { CellSelection } from '../cellselection';
+import { TableMap } from '../tablemap';
+import { isInTable, selectionCell } from '../util';
 import { normalizePandocColSpecs, PandocAlignment } from './pandocschema';
 import { fixPandocTable } from './pandocfix';
 

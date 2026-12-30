@@ -3,19 +3,19 @@ import { DOMParser, DOMSerializer, Schema } from 'prosemirror-model';
 import { schema as baseSchema } from 'prosemirror-schema-basic';
 import { EditorState } from 'prosemirror-state';
 import { describe, it, expect } from 'vitest';
-import { pandocColumnResizing } from '../src/pandoccolumnresizing';
+import { pandocColumnResizing } from '../src/pandoc/pandoccolumnresizing';
 import { TableMap } from '../src/tablemap';
 import {
   normalizePandocColSpecs,
   pandocTableNodes,
   parsePandocColSpecs,
-} from '../src/pandocschema';
+} from '../src/pandoc/pandocschema';
 import {
   resizePandocWidthsAtBoundary,
   resizePandocWidthsAtTableEdge,
   resolvePandocCellAlignment,
   updatePandocColumns,
-} from '../src/pandoctableview';
+} from '../src/pandoc/pandoctableview';
 
 const schema = new Schema({
   nodes: baseSchema.spec.nodes.append(

@@ -1,8 +1,8 @@
 import { Node } from 'prosemirror-model';
 import { EditorState, Transaction } from 'prosemirror-state';
-import { fixTable } from './fixtables';
-import { tableNodeTypes } from './schema';
-import { TableMap } from './tablemap';
+import { fixTable } from '../fixtables';
+import { tableNodeTypes } from '../schema';
+import { TableMap } from '../tablemap';
 
 /**
  * Fix a Pandoc table's structure and normalize its body header cell types.

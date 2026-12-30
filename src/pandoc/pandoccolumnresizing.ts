@@ -1,9 +1,9 @@
 import { Node as ProsemirrorNode } from 'prosemirror-model';
 import { EditorState, Plugin, PluginKey, Transaction } from 'prosemirror-state';
 import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
-import { tableNodeTypes } from './schema';
-import { TableMap } from './tablemap';
-import { cellAround, pointsAtCell } from './util';
+import { tableNodeTypes } from '../schema';
+import { TableMap } from '../tablemap';
+import { cellAround, pointsAtCell } from '../util';
 import { normalizePandocColSpecs, PandocAlignment } from './pandocschema';
 import {
   PandocTableView,
@@ -14,7 +14,7 @@ import {
   resolvePandocCellAlignment,
   updatePandocColumns,
 } from './pandoctableview';
-import { getColgroupWidths } from './tableview';
+import { getColgroupWidths } from '../tableview';
 import { normalizePandocBodyHeaderCells } from './pandocfix';
 
 /**

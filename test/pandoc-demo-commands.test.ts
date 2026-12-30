@@ -4,8 +4,8 @@ import { schema as baseSchema } from 'prosemirror-schema-basic';
 import { EditorState, TextSelection, Transaction } from 'prosemirror-state';
 import { describe, it } from 'vitest';
 import { TableMap } from '../src/tablemap';
-import { setPandocRelativeColumnWidths } from '../src/pandoccommands';
-import { pandocTableNodes } from '../src/pandocschema';
+import { setPandocRelativeColumnWidths } from '../src/pandoc/pandoccommands';
+import { pandocTableNodes } from '../src/pandoc/pandocschema';
 
 const schema = new Schema({
   nodes: baseSchema.spec.nodes.append(
