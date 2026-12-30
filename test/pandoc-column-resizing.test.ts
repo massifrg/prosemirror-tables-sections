@@ -3,19 +3,19 @@ import { DOMParser, DOMSerializer, Schema } from 'prosemirror-model';
 import { schema as baseSchema } from 'prosemirror-schema-basic';
 import { EditorState } from 'prosemirror-state';
 import { describe, it, expect } from 'vitest';
-import { pandocColumnResizing } from '../src/pandoc/pandoccolumnresizing';
 import { TableMap } from '../src/tablemap';
 import {
   normalizePandocColSpecs,
+  pandocColumnResizing,
   pandocTableNodes,
   parsePandocColSpecs,
-} from '../src/pandoc/pandocschema';
+  resolvePandocCellAlignment,
+  updatePandocTableColumns,
+} from '../src/pandoc';
 import {
   resizePandocWidthsAtBoundary,
   resizePandocWidthsAtTableEdge,
-  resolvePandocCellAlignment,
-  updatePandocColumns,
-} from '../src/pandoc/pandoctableview';
+} from '../src/pandoc/tableview';
 
 const schema = new Schema({
   nodes: baseSchema.spec.nodes.append(
@@ -176,7 +176,7 @@ describe('Pandoc column sizing and alignment', () => {
     ]);
     const table = document.createElement('table');
 
-    updatePandocColumns(node, table, 50, 400);
+    updatePandocTableColumns(node, table, 50, 400);
 
     const widths = Array.from(table.querySelectorAll('col')).map((col) =>
       parseFloat(col.style.width),
@@ -196,7 +196,7 @@ describe('Pandoc column sizing and alignment', () => {
     ]);
     const table = document.createElement('table');
 
-    updatePandocColumns(node, table, 50, 400, undefined, 400);
+    updatePandocTableColumns(node, table, 50, 400, undefined, 400);
 
     const widths = Array.from(table.querySelectorAll('col')).map((col) =>
       parseFloat(col.style.width),

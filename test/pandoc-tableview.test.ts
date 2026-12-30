@@ -4,11 +4,11 @@ import { schema as baseSchema } from 'prosemirror-schema-basic';
 import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { describe, it } from 'vitest';
-import { pandocColumnResizing } from '../src/pandoc/pandoccolumnresizing';
 import {
+  pandocColumnResizing,
   pandocTableNodes,
   type PandocColSpec,
-} from '../src/pandoc/pandocschema';
+} from '../src/pandoc';
 
 class ResizeObserverStub implements ResizeObserver {
   constructor(_callback: ResizeObserverCallback) {}

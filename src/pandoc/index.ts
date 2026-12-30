@@ -1,32 +1,32 @@
 export {
   pandocColumnResizing,
   pandocColumnResizingPluginKey,
-} from './pandoccolumnresizing';
-export type { PandocColumnResizingOptions } from './pandoccolumnresizing';
+} from './columnresizing';
+export type { PandocColumnResizingOptions } from './columnresizing';
 export {
   pandocTableNodes,
   normalizePandocColSpecs,
   parsePandocColSpecs,
-} from './pandocschema';
+} from './schema';
 export type {
   PandocAlignment,
   PandocColSpec,
   PandocTableNodesOptions,
-} from './pandocschema';
+} from './schema';
 export {
-  setPandocCellAlignment,
-  setPandocColumnAlignment,
-  setPandocRelativeColumnWidths,
-  increasePandocBodyHeaderRows,
-  decreasePandocBodyHeaderRows,
-  increasePandocBodyRowHeadColumns,
-  decreasePandocBodyRowHeadColumns,
-  setHeadRows,
-  setRowHeadColumns,
-} from './pandoccommands';
-export { fixPandocTable } from './pandocfix';
+  setCellAlignment,
+  setColumnAlignment,
+  setRelativeColumnWidths,
+  increaseTableBodyHeaderRows,
+  decreaseTableBodyHeaderRows,
+  increaseTableBodyRowHeadColumns,
+  decreaseTableBodyRowHeadColumns,
+  setTableBodyHeadRows,
+  setTableBodyRowHeadColumns,
+} from './commands';
+export { fixPandocTable } from './tablefix';
 export {
   PandocTableView,
   resolvePandocCellAlignment,
-  updatePandocColumns,
-} from './pandoctableview';
+  updatePandocTableColumns,
+} from './tableview';

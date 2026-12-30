@@ -4,8 +4,7 @@ import { schema as baseSchema } from 'prosemirror-schema-basic';
 import { EditorState, TextSelection, Transaction } from 'prosemirror-state';
 import { describe, it } from 'vitest';
 import { TableMap } from '../src/tablemap';
-import { setPandocRelativeColumnWidths } from '../src/pandoc/pandoccommands';
-import { pandocTableNodes } from '../src/pandoc/pandocschema';
+import { pandocTableNodes, setRelativeColumnWidths } from '../src/pandoc';
 
 const schema = new Schema({
   nodes: baseSchema.spec.nodes.append(
@@ -52,7 +51,7 @@ describe('Pandoc demo width commands', () => {
     let transaction: Transaction | undefined;
 
     ist(
-      setPandocRelativeColumnWidths([0.2, 0.6, 0.2])(state, (tr) => {
+      setRelativeColumnWidths([0.2, 0.6, 0.2])(state, (tr) => {
         transaction = tr;
       }),
       true,

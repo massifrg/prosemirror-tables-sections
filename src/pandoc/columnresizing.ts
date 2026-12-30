@@ -4,7 +4,7 @@ import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
 import { tableNodeTypes } from '../schema';
 import { TableMap } from '../tablemap';
 import { cellAround, pointsAtCell } from '../util';
-import { normalizePandocColSpecs, PandocAlignment } from './pandocschema';
+import { normalizePandocColSpecs, PandocAlignment } from './schema';
 import {
   PandocTableView,
   PandocResizedWidths,
@@ -12,10 +12,10 @@ import {
   resizePandocWidthsAtBoundary,
   resizePandocWidthsAtTableEdge,
   resolvePandocCellAlignment,
-  updatePandocColumns,
-} from './pandoctableview';
+  updatePandocTableColumns,
+} from './tableview';
 import { getColgroupWidths } from '../tableview';
-import { normalizePandocBodyHeaderCells } from './pandocfix';
+import { fixTableBodyHeaderCells } from './tablefix';
 
 /**
  * @public
@@ -156,7 +156,7 @@ export function pandocColumnResizing({
       const types = tableNodeTypes(state.schema);
       state.doc.descendants((node, pos) => {
         if (node.type.spec.tableRole === 'table') {
-          normalizePandocBodyHeaderCells(
+          fixTableBodyHeaderCells(
             tr,
             node,
             pos,
@@ -490,7 +490,7 @@ function displayResizedWidths(
 ): void {
   const context = resizeContext(view, cellPos);
   if (!context) return;
-  updatePandocColumns(
+  updatePandocTableColumns(
     context.table,
     context.tableDOM,
     defaultCellMinWidth,

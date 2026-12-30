@@ -38,13 +38,13 @@ import {
 import {
   pandocColumnResizing,
   pandocTableNodes,
-  setPandocCellAlignment,
-  setPandocColumnAlignment,
-  setPandocRelativeColumnWidths,
-  increasePandocBodyHeaderRows,
-  decreasePandocBodyHeaderRows,
-  increasePandocBodyRowHeadColumns,
-  decreasePandocBodyRowHeadColumns,
+  setCellAlignment,
+  setColumnAlignment,
+  setRelativeColumnWidths,
+  increaseTableBodyHeaderRows,
+  decreaseTableBodyHeaderRows,
+  increaseTableBodyRowHeadColumns,
+  decreaseTableBodyRowHeadColumns,
 } from '../src/pandoc';
 
 const schema = new Schema({
@@ -70,7 +70,7 @@ function item(label: string, command: Command): MenuItem {
 const tableMenu = [
   item(
     'Set column widths to 20%, 60%, 20%',
-    setPandocRelativeColumnWidths([0.2, 0.6, 0.2]),
+    setRelativeColumnWidths([0.2, 0.6, 0.2]),
   ),
   item('Add table caption', addCaption),
   item('Delete table caption', deleteCaption),
@@ -79,10 +79,10 @@ const tableMenu = [
   item('Insert body before', addBodyBefore),
   item('Insert body after', addBodyAfter),
   item('Make new body with selected rows', makeBody),
-  item('Increase body header rows', increasePandocBodyHeaderRows),
-  item('Decrease body header rows', decreasePandocBodyHeaderRows),
-  item('Increase body header columns', increasePandocBodyRowHeadColumns),
-  item('Decrease body header columns', decreasePandocBodyRowHeadColumns),
+  item('Increase body header rows', increaseTableBodyHeaderRows),
+  item('Decrease body header rows', decreaseTableBodyHeaderRows),
+  item('Increase body header columns', increaseTableBodyRowHeadColumns),
+  item('Decrease body header columns', decreaseTableBodyRowHeadColumns),
   item('Make head with selected rows', makeHead),
   item('Make foot with selected rows', makeFoot),
   item('Insert column before', addColumnBefore),
@@ -95,21 +95,15 @@ const tableMenu = [
   item('Delete table', deleteTable),
   item('Merge cells', mergeCells),
   item('Split cell', splitCell),
-  item(
-    'Current column aligned to the left',
-    setPandocColumnAlignment('AlignLeft'),
-  ),
-  item(
-    'Current column aligned to the right',
-    setPandocColumnAlignment('AlignRight'),
-  ),
+  item('Current column aligned to the left', setColumnAlignment('AlignLeft')),
+  item('Current column aligned to the right', setColumnAlignment('AlignRight')),
   item(
     'Current column aligned to the center',
-    setPandocColumnAlignment('AlignCenter'),
+    setColumnAlignment('AlignCenter'),
   ),
   item(
     'Current column aligned to the default',
-    setPandocColumnAlignment('AlignDefault'),
+    setColumnAlignment('AlignDefault'),
   ),
 ];
 
@@ -132,22 +126,22 @@ const cellAlignmentMenu = [
   cellAlignmentItem(
     'Selected cells aligned to the left',
     'M3 4h14v2H3zm0 5h18v2H3zm0 5h10v2H3zm0 5h14v2H3z',
-    setPandocCellAlignment('AlignLeft'),
+    setCellAlignment('AlignLeft'),
   ),
   cellAlignmentItem(
     'Selected cells aligned to the center',
     'M5 4h14v2H5zM3 9h18v2H3zm4 5h10v2H7zm-3 5h16v2H4z',
-    setPandocCellAlignment('AlignCenter'),
+    setCellAlignment('AlignCenter'),
   ),
   cellAlignmentItem(
     'Selected cells aligned to the right',
     'M7 4h14v2H7zm-4 5h18v2H3zm8 5h10v2H11zm-8 5h14v2H7z',
-    setPandocCellAlignment('AlignRight'),
+    setCellAlignment('AlignRight'),
   ),
   cellAlignmentItem(
     'Selected cells aligned to the default',
     'M12 6V3L8 7l4 4V8c2.76 0 5 2.24 5 5a5 5 0 1 1-8.66-3.54L6.93 8.59A7 7 0 1 0 12 6z',
-    setPandocCellAlignment('AlignDefault'),
+    setCellAlignment('AlignDefault'),
   ),
 ];
 

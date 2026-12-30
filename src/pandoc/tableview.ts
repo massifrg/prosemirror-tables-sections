@@ -6,7 +6,7 @@ import {
   isPandocAlignment,
   normalizePandocColSpecs,
   PandocAlignment,
-} from './pandocschema';
+} from './schema';
 
 // Rendered layout state must stay out of the ProseMirror document attributes.
 const renderedTableWidths = new WeakMap<HTMLTableElement, number>();
@@ -33,13 +33,13 @@ export class PandocTableView implements NodeView {
     this.contentDOM = document.createElement('table');
     this.contentDOM.style.tableLayout = 'fixed';
     this.dom.appendChild(this.contentDOM);
-    updatePandocColumns(node, this.contentDOM, cellMinWidth);
+    updatePandocTableColumns(node, this.contentDOM, cellMinWidth);
     this.resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         if (entry.target === this.dom && entry.contentRect.width > 0) {
           const containerWidth = entry.contentRect.width;
           if (preservedTableWidths.has(this.contentDOM)) {
-            updatePandocColumns(
+            updatePandocTableColumns(
               this.node,
               this.contentDOM,
               this.cellMinWidth,
@@ -48,7 +48,7 @@ export class PandocTableView implements NodeView {
               containerWidth,
             );
           } else {
-            updatePandocColumns(
+            updatePandocTableColumns(
               this.node,
               this.contentDOM,
               this.cellMinWidth,
@@ -66,7 +66,7 @@ export class PandocTableView implements NodeView {
   update(node: ProsemirrorNode): boolean {
     if (node.type !== this.node.type) return false;
     this.node = node;
-    updatePandocColumns(
+    updatePandocTableColumns(
       node,
       this.contentDOM,
       this.cellMinWidth,
@@ -126,7 +126,7 @@ export function resolvePandocCellAlignment(
  * @param maxWidth Optional maximum rendered table width
  * @public
  */
-export function updatePandocColumns(
+export function updatePandocTableColumns(
   node: ProsemirrorNode,
   table: HTMLTableElement,
   defaultCellMinWidth: number,

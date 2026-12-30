@@ -26,7 +26,7 @@ export function fixPandocTable(
   const fixedTable = transaction.doc.nodeAt(mappedTablePos);
   if (fixedTable) {
     const types = tableNodeTypes(state.schema);
-    normalizePandocBodyHeaderCells(
+    fixTableBodyHeaderCells(
       transaction,
       fixedTable,
       mappedTablePos,
@@ -37,7 +37,7 @@ export function fixPandocTable(
   return transaction.docChanged ? transaction : undefined;
 }
 
-export function normalizePandocBodyHeaderCells(
+export function fixTableBodyHeaderCells(
   tr: Transaction,
   table: Node,
   tablePos: number,

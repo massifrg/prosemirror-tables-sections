@@ -2,8 +2,8 @@ import { Command, EditorState } from 'prosemirror-state';
 import { CellSelection } from '../cellselection';
 import { TableMap } from '../tablemap';
 import { isInTable, selectionCell } from '../util';
-import { normalizePandocColSpecs, PandocAlignment } from './pandocschema';
-import { fixPandocTable } from './pandocfix';
+import { normalizePandocColSpecs, PandocAlignment } from './schema';
+import { fixPandocTable } from './tablefix';
 
 /**
  * Set the alignment on the current cell or every cell in a cell selection.
@@ -13,7 +13,7 @@ import { fixPandocTable } from './pandocfix';
  *   or already has the requested alignment
  * @public
  */
-export function setPandocCellAlignment(alignment: PandocAlignment): Command {
+export function setCellAlignment(alignment: PandocAlignment): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false;
     const tr = state.tr;
@@ -49,7 +49,7 @@ export function setPandocCellAlignment(alignment: PandocAlignment): Command {
  * @returns A command that updates the selected columns' colspecs
  * @public
  */
-export function setPandocColumnAlignment(alignment: PandocAlignment): Command {
+export function setColumnAlignment(alignment: PandocAlignment): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false;
     const cell = selectionCell(state);
@@ -87,7 +87,7 @@ export function setPandocColumnAlignment(alignment: PandocAlignment): Command {
  * @returns A command that updates the current table's column specifications
  * @public
  */
-export function setPandocRelativeColumnWidths(
+export function setRelativeColumnWidths(
   relativeWidths: number[],
 ): Command {
   return (state, dispatch) => {
@@ -114,12 +114,12 @@ export function setPandocRelativeColumnWidths(
   };
 }
 
-function changePandocBodyHeaderCount(
+function changeTableBodyHeaderCount(
   attribute: 'headerRows' | 'rowHeadColumns',
   amount: -1 | 1,
 ): Command {
   return (state, dispatch) => {
-    const context = selectedPandocBody(state);
+    const context = selectedTableBody(state);
     if (!context) return false;
     const max =
       attribute === 'headerRows'
@@ -137,14 +137,14 @@ function changePandocBodyHeaderCount(
       return false;
     }
 
-    return setPandocBodyHeaderCount(attribute, current + amount)(
+    return setTableBodyHeaderCount(attribute, current + amount)(
       state,
       dispatch,
     );
   };
 }
 
-function selectedPandocBody(state: EditorState) {
+function selectedTableBody(state: EditorState) {
   const $head = state.selection.$head;
   for (let bodyDepth = $head.depth; bodyDepth > 0; bodyDepth--) {
     const body = $head.node(bodyDepth);
@@ -165,12 +165,12 @@ function selectedPandocBody(state: EditorState) {
   return null;
 }
 
-function setPandocBodyHeaderCount(
+function setTableBodyHeaderCount(
   attribute: 'headerRows' | 'rowHeadColumns',
   value: number,
 ): Command {
   return (state, dispatch) => {
-    const context = selectedPandocBody(state);
+    const context = selectedTableBody(state);
     if (!context) return false;
     const max =
       attribute === 'headerRows'
@@ -201,8 +201,8 @@ function setPandocBodyHeaderCount(
  * @returns A command that also fixes cell types to match the new count
  * @public
  */
-export function setHeadRows(count: number): Command {
-  return setPandocBodyHeaderCount('headerRows', count);
+export function setTableBodyHeadRows(count: number): Command {
+  return setTableBodyHeaderCount('headerRows', count);
 }
 
 /**
@@ -212,8 +212,8 @@ export function setHeadRows(count: number): Command {
  * @returns A command that also fixes cell types to match the new count
  * @public
  */
-export function setRowHeadColumns(count: number): Command {
-  return setPandocBodyHeaderCount('rowHeadColumns', count);
+export function setTableBodyRowHeadColumns(count: number): Command {
+  return setTableBodyHeaderCount('rowHeadColumns', count);
 }
 
 /**
@@ -221,7 +221,7 @@ export function setRowHeadColumns(count: number): Command {
  *
  * @public
  */
-export const increasePandocBodyHeaderRows = changePandocBodyHeaderCount(
+export const increaseTableBodyHeaderRows = changeTableBodyHeaderCount(
   'headerRows',
   1,
 );
@@ -230,7 +230,7 @@ export const increasePandocBodyHeaderRows = changePandocBodyHeaderCount(
  *
  * @public
  */
-export const decreasePandocBodyHeaderRows = changePandocBodyHeaderCount(
+export const decreaseTableBodyHeaderRows = changeTableBodyHeaderCount(
   'headerRows',
   -1,
 );
@@ -239,7 +239,7 @@ export const decreasePandocBodyHeaderRows = changePandocBodyHeaderCount(
  *
  * @public
  */
-export const increasePandocBodyRowHeadColumns = changePandocBodyHeaderCount(
+export const increaseTableBodyRowHeadColumns = changeTableBodyHeaderCount(
   'rowHeadColumns',
   1,
 );
@@ -248,7 +248,7 @@ export const increasePandocBodyRowHeadColumns = changePandocBodyHeaderCount(
  *
  * @public
  */
-export const decreasePandocBodyRowHeadColumns = changePandocBodyHeaderCount(
+export const decreaseTableBodyRowHeadColumns = changeTableBodyHeaderCount(
   'rowHeadColumns',
   -1,
 );

@@ -8,6 +8,13 @@ invariants on such tables, and a number of commands to work with tables.
 It's a fork of
 [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables).
 
+It defines four additional table roles: `head`, `body`, `foot` and `caption`.
+The first three are "section roles".
+
+The top-level directory contains a `demo.ts` and `index.html`, which can be
+built with `npm run build_demo` or `yarn build_demo` to show a simple demo of
+how the module can be used.
+
 The goal of this module is a Prosemirror Node rendering the tables of
 [Pandoc](https://pandoc.org)'s internal
 [model](https://hackage.haskell.org/package/pandoc-types-1.23.1/docs/Text-Pandoc-Definition.html),
@@ -15,12 +22,7 @@ but it's generic enough to support any table with an optional caption, an
 optional head (`thead`), one or more table bodies (`tbody`) and an optional foot
 (`tfoot`).
 
-It defines four additional table roles: `head`, `body`, `foot` and `caption`.
-The first three are "section roles".
-
-The top-level directory contains a `demo.ts` and `index.html`, which can be
-built with `npm run build_demo` or `yarn build_demo` to show a simple demo of
-how the module can be used.
+Since version 0.8.0 there are a specific schema and commands for pandoc tables.
 
 ## Changelog
 
@@ -30,13 +32,13 @@ This version adds a Pandoc-specific table schema and API. Use
 `pandocTableNodes` to store column alignments and relative widths in Pandoc
 column specifications, and body header metadata in `headerRows` and
 `rowHeadColumns`. The `pandocColumnResizing` plugin and
-`setPandocRelativeColumnWidths` command update the relative column widths.
+`setRelativeColumnWidths` command updates the relative column widths.
 The rendered overall table width is calculated at runtime and constrained to
 the available container width; it is not persisted in the document.
 
 The Pandoc API also adds commands to set cell and column alignment, adjust body
 header rows and row-head columns, and set those counts directly with
-`setHeadRows` and `setRowHeadColumns`. These commands enforce the body
+`setTableBodyHeadRows` and `setTableBodyRowHeadColumns`. These commands enforce the body
 dimensions' valid ranges. `fixPandocTable` repairs table structure and makes
 header-cell types match the table head, foot, and body header metadata.
 
@@ -326,28 +328,29 @@ Import these exports from `@massifrg/prosemirror-tables-sections/pandoc`.
 
 @PandocTableView
 
-@updatePandocColumns
+@updatePandocTableColumns
 
 @resolvePandocCellAlignment
 
 ### Commands and table normalization
 
-@setPandocCellAlignment
+@setCellAlignment
 
-@setPandocColumnAlignment
+@setColumnAlignment
 
-@setPandocRelativeColumnWidths
+For this entry point, `setRelativeColumnWidths` updates Pandoc colspec widths
+as fractions of the rendered table width.
 
-@increasePandocBodyHeaderRows
+@increaseTableBodyHeaderRows
 
-@decreasePandocBodyHeaderRows
+@decreaseTableBodyHeaderRows
 
-@increasePandocBodyRowHeadColumns
+@increaseTableBodyRowHeadColumns
 
-@decreasePandocBodyRowHeadColumns
+@decreaseTableBodyRowHeadColumns
 
-@setHeadRows
+@setTableBodyHeadRows
 
-@setRowHeadColumns
+@setTableBodyRowHeadColumns
 
 @fixPandocTable

@@ -6,10 +6,10 @@ import { describe, it } from 'vitest';
 import { CellSelection } from '../src/cellselection';
 import { TableMap } from '../src/tablemap';
 import {
-  setPandocCellAlignment,
-  setPandocColumnAlignment,
-} from '../src/pandoc/pandoccommands';
-import { pandocTableNodes } from '../src/pandoc/pandocschema';
+  pandocTableNodes,
+  setCellAlignment,
+  setColumnAlignment,
+} from '../src/pandoc';
 
 const schema = new Schema({
   nodes: baseSchema.spec.nodes.append(
@@ -55,7 +55,7 @@ describe('Pandoc alignment commands', () => {
     let transaction: Transaction | undefined;
 
     ist(
-      setPandocColumnAlignment('AlignRight')(state, (tr) => {
+      setColumnAlignment('AlignRight')(state, (tr) => {
         transaction = tr;
       }),
       true,
@@ -77,7 +77,7 @@ describe('Pandoc alignment commands', () => {
     let transaction: Transaction | undefined;
 
     ist(
-      setPandocCellAlignment('AlignCenter')(state, (tr) => {
+      setCellAlignment('AlignCenter')(state, (tr) => {
         transaction = tr;
       }),
       true,

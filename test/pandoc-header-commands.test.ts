@@ -4,15 +4,15 @@ import { schema as baseSchema } from 'prosemirror-schema-basic';
 import { EditorState, TextSelection, Transaction } from 'prosemirror-state';
 import { describe, it } from 'vitest';
 import {
-  decreasePandocBodyHeaderRows,
-  decreasePandocBodyRowHeadColumns,
-  increasePandocBodyHeaderRows,
-  increasePandocBodyRowHeadColumns,
-  setHeadRows,
-  setRowHeadColumns,
-} from '../src/pandoc/pandoccommands';
-import { fixPandocTable } from '../src/pandoc/pandocfix';
-import { pandocTableNodes } from '../src/pandoc/pandocschema';
+  decreaseTableBodyHeaderRows,
+  decreaseTableBodyRowHeadColumns,
+  fixPandocTable,
+  increaseTableBodyHeaderRows,
+  increaseTableBodyRowHeadColumns,
+  pandocTableNodes,
+  setTableBodyHeadRows,
+  setTableBodyRowHeadColumns,
+} from '../src/pandoc';
 import { TableMap } from '../src/tablemap';
 
 const schema = new Schema({
@@ -53,7 +53,7 @@ function makeDocument(headerRows = 0, rowHeadColumns = 0) {
 
 function runCommand(
   state: EditorState,
-  command: typeof increasePandocBodyHeaderRows,
+  command: typeof increaseTableBodyHeaderRows,
 ): Transaction {
   let transaction: Transaction | undefined;
   ist(
@@ -168,7 +168,7 @@ describe('Pandoc body header commands', () => {
 
   it('updates headerRows and normalizes every cell in the affected body', () => {
     const state = stateInFirstCell();
-    const result = runCommand(state, increasePandocBodyHeaderRows);
+    const result = runCommand(state, increaseTableBodyHeaderRows);
     const body = result.doc.firstChild!.firstChild!;
 
     ist(body.attrs.headerRows, 1);
@@ -178,7 +178,7 @@ describe('Pandoc body header commands', () => {
 
     const decreased = runCommand(
       state.apply(result),
-      decreasePandocBodyHeaderRows,
+      decreaseTableBodyHeaderRows,
     );
     ist(decreased.doc.firstChild!.firstChild!.attrs.headerRows, 0);
     ist(
@@ -190,7 +190,7 @@ describe('Pandoc body header commands', () => {
 
   it('updates rowHeadColumns for the remainder rows and normalizes cell roles', () => {
     const state = stateInFirstCell(1);
-    const result = runCommand(state, increasePandocBodyRowHeadColumns);
+    const result = runCommand(state, increaseTableBodyRowHeadColumns);
     const body = result.doc.firstChild!.firstChild!;
 
     ist(body.attrs.rowHeadColumns, 1);
@@ -200,7 +200,7 @@ describe('Pandoc body header commands', () => {
 
     const decreased = runCommand(
       state.apply(result),
-      decreasePandocBodyRowHeadColumns,
+      decreaseTableBodyRowHeadColumns,
     );
     ist(decreased.doc.firstChild!.firstChild!.attrs.rowHeadColumns, 0);
     ist(
@@ -213,24 +213,24 @@ describe('Pandoc body header commands', () => {
   it('does not increase header counts beyond the body dimensions', () => {
     const state = stateInFirstCell(3, 3);
 
-    ist(increasePandocBodyHeaderRows(state), false);
-    ist(increasePandocBodyRowHeadColumns(state), false);
+    ist(increaseTableBodyHeaderRows(state), false);
+    ist(increaseTableBodyRowHeadColumns(state), false);
   });
 
   it('rejects setter values outside the body dimensions', () => {
     const state = stateInFirstCell();
 
-    ist(setHeadRows(-1)(state), false);
-    ist(setHeadRows(4)(state), false);
-    ist(setRowHeadColumns(-1)(state), false);
-    ist(setRowHeadColumns(4)(state), false);
-    ist(decreasePandocBodyHeaderRows(state), false);
-    ist(decreasePandocBodyRowHeadColumns(state), false);
+    ist(setTableBodyHeadRows(-1)(state), false);
+    ist(setTableBodyHeadRows(4)(state), false);
+    ist(setTableBodyRowHeadColumns(-1)(state), false);
+    ist(setTableBodyRowHeadColumns(4)(state), false);
+    ist(decreaseTableBodyHeaderRows(state), false);
+    ist(decreaseTableBodyRowHeadColumns(state), false);
   });
 
   it('sets the requested body header counts and normalizes its cells', () => {
     const state = stateInFirstCell();
-    const headerRows = runCommand(state, setHeadRows(2));
+    const headerRows = runCommand(state, setTableBodyHeadRows(2));
     const headerRowsBody = headerRows.doc.firstChild!.firstChild!;
 
     ist(headerRowsBody.attrs.headerRows, 2);
@@ -239,7 +239,7 @@ describe('Pandoc body header commands', () => {
 
     const rowHeadColumns = runCommand(
       state.apply(headerRows),
-      setRowHeadColumns(2),
+      setTableBodyRowHeadColumns(2),
     );
     const rowHeadColumnsBody = rowHeadColumns.doc.firstChild!.firstChild!;
 
@@ -253,7 +253,7 @@ describe('Pandoc body header commands', () => {
 
   it('sets attributes on the innermost body containing the selection', () => {
     const state = stateInNestedTable();
-    const result = runCommand(state, setRowHeadColumns(2));
+    const result = runCommand(state, setTableBodyRowHeadColumns(2));
     const outerTable = result.doc.firstChild!;
     const outerBody = outerTable.firstChild!;
     const innerTable = outerBody.firstChild!.firstChild!.child(1);
