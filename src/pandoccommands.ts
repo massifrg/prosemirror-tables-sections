@@ -7,6 +7,11 @@ import { fixPandocTable } from './pandocfix';
 
 /**
  * Set the alignment on the current cell or every cell in a cell selection.
+ *
+ * @param alignment Alignment to apply
+ * @returns A command that returns false when the selection is outside a table
+ *   or already has the requested alignment
+ * @public
  */
 export function setPandocCellAlignment(alignment: PandocAlignment): Command {
   return (state, dispatch) => {
@@ -39,6 +44,10 @@ export function setPandocCellAlignment(alignment: PandocAlignment): Command {
 /**
  * Set the colspec alignment for the column or columns covered by the current
  * cell or cell selection.
+ *
+ * @param alignment Alignment to apply to the selected columns
+ * @returns A command that updates the selected columns' colspecs
+ * @public
  */
 export function setPandocColumnAlignment(alignment: PandocAlignment): Command {
   return (state, dispatch) => {
@@ -73,6 +82,10 @@ export function setPandocColumnAlignment(alignment: PandocAlignment): Command {
 
 /**
  * Set Pandoc column widths as fractions of the rendered table width.
+ *
+ * @param relativeWidths Relative widths to apply, starting at the first column
+ * @returns A command that updates the current table's column specifications
+ * @public
  */
 export function setPandocRelativeColumnWidths(
   relativeWidths: number[],
@@ -181,26 +194,60 @@ function setPandocBodyHeaderCount(
   };
 }
 
+/**
+ * Set the number of header rows in the body containing the selection.
+ *
+ * @param count Header row count, from zero through the body's row count
+ * @returns A command that also fixes cell types to match the new count
+ * @public
+ */
 export function setHeadRows(count: number): Command {
   return setPandocBodyHeaderCount('headerRows', count);
 }
 
+/**
+ * Set the number of row-head columns in the body containing the selection.
+ *
+ * @param count Row-head column count, from zero through the table's column count
+ * @returns A command that also fixes cell types to match the new count
+ * @public
+ */
 export function setRowHeadColumns(count: number): Command {
   return setPandocBodyHeaderCount('rowHeadColumns', count);
 }
 
+/**
+ * Increase the header row count on the body containing the selection.
+ *
+ * @public
+ */
 export const increasePandocBodyHeaderRows = changePandocBodyHeaderCount(
   'headerRows',
   1,
 );
+/**
+ * Decrease the header row count on the body containing the selection.
+ *
+ * @public
+ */
 export const decreasePandocBodyHeaderRows = changePandocBodyHeaderCount(
   'headerRows',
   -1,
 );
+/**
+ * Increase the row-head column count on the body containing the selection.
+ *
+ * @public
+ */
 export const increasePandocBodyRowHeadColumns = changePandocBodyHeaderCount(
   'rowHeadColumns',
   1,
 );
+/**
+ * Decrease the row-head column count on the body containing the selection.
+ *
+ * @public
+ */
 export const decreasePandocBodyRowHeadColumns = changePandocBodyHeaderCount(
   'rowHeadColumns',
   -1,

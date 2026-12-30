@@ -6,6 +6,13 @@ import { TableMap } from './tablemap';
 
 /**
  * Fix a Pandoc table's structure and normalize its body header cell types.
+ *
+ * @param state Current editor state
+ * @param table Table node to fix
+ * @param tablePos Position of the table node in the document
+ * @param tr Optional transaction to apply the fixes to
+ * @returns The updated transaction, or undefined if no changes were needed
+ * @public
  */
 export function fixPandocTable(
   state: EditorState,

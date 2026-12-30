@@ -25,6 +25,8 @@ export const pandocColumnResizingPluginKey = new PluginKey<PandocResizeState>(
 );
 
 /**
+ * Options for the Pandoc-aware column-resizing plugin.
+ *
  * @public
  */
 export type PandocColumnResizingOptions = {
@@ -84,6 +86,8 @@ class PandocResizeState {
  * A column-resizing plugin for tables whose widths and alignments are stored
  * in Pandoc colspecs.
  *
+ * @param options Plugin behavior options
+ * @returns A ProseMirror plugin that supports Pandoc colspec resizing
  * @public
  */
 export function pandocColumnResizing({

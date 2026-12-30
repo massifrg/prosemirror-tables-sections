@@ -14,6 +14,8 @@ const preservedTableWidths = new WeakSet<HTMLTableElement>();
 
 /**
  * A node view that sizes columns from Pandoc's relative colspec widths.
+ *
+ * @public
  */
 export class PandocTableView implements NodeView {
   public dom: HTMLDivElement;
@@ -89,6 +91,12 @@ export class PandocTableView implements NodeView {
 
 /**
  * Resolve a cell's effective alignment using its column and the plugin default.
+ *
+ * @param cellAlignment Alignment specified on the cell
+ * @param columnAlignment Alignment specified in its column specification
+ * @param defaultAlignment Fallback alignment for AlignDefault
+ * @returns The effective cell alignment
+ * @public
  */
 export function resolvePandocCellAlignment(
   cellAlignment: unknown,
@@ -109,6 +117,14 @@ export function resolvePandocCellAlignment(
 /**
  * Update the node view's colgroup using Pandoc's relative widths. A zero width
  * shares the available space among automatic columns, subject to the minimum.
+ *
+ * @param node Pandoc table node
+ * @param table Table element to update
+ * @param defaultCellMinWidth Minimum width for automatic columns
+ * @param availableWidth Optional width available to the table
+ * @param widthOverrides Optional rendered widths for individual columns
+ * @param maxWidth Optional maximum rendered table width
+ * @public
  */
 export function updatePandocColumns(
   node: ProsemirrorNode,
@@ -259,7 +275,9 @@ export function resizePandocWidthsAtTableEdge(
       remainingWidth -= effectiveMinWidth;
       remainingWeight -= widths[index];
     }
-    activeColumns = activeColumns.filter((index) => !belowMin.includes(index));
+    activeColumns = activeColumns.filter(
+      (index) => belowMin.indexOf(index) < 0,
+    );
   }
 
   return {

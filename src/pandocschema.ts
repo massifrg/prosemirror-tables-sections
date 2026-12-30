@@ -4,12 +4,16 @@ import { MutableAttrs } from './util';
 
 /**
  * An alignment value supported by Pandoc table colspecs and cells.
+ *
+ * @public
  */
 export type PandocAlignment =
   'AlignLeft' | 'AlignRight' | 'AlignCenter' | 'AlignDefault';
 
 /**
  * A Pandoc table column specification.
+ *
+ * @public
  */
 export type PandocColSpec = {
   alignment: PandocAlignment;
@@ -18,6 +22,8 @@ export type PandocColSpec = {
 
 /**
  * Options for creating node specs for Pandoc tables.
+ *
+ * @public
  */
 export type PandocTableNodesOptions = Pick<
   TableNodesOptions,
@@ -37,6 +43,10 @@ export function isPandocAlignment(value: unknown): value is PandocAlignment {
 
 /**
  * Parse and validate a serialized Pandoc colspec array.
+ *
+ * @param value JSON-serialized array of Pandoc column specifications
+ * @returns The validated column specifications
+ * @public
  */
 export function parsePandocColSpecs(value: string): PandocColSpec[] {
   const parsed: unknown = JSON.parse(value);
@@ -48,6 +58,11 @@ export function parsePandocColSpecs(value: string): PandocColSpec[] {
 
 /**
  * Return one valid colspec per table column, filling missing specs with defaults.
+ *
+ * @param value Column specifications to validate
+ * @param columnCount Number of columns in the table
+ * @returns One validated specification per column
+ * @public
  */
 export function normalizePandocColSpecs(
   value: unknown,
@@ -101,6 +116,10 @@ function parseNonNegativeInteger(value: string | null, name: string): number {
 
 /**
  * Create table node specs with Pandoc colspec and body header metadata.
+ *
+ * @param options Table node options
+ * @returns Node specs for a Pandoc-compatible table
+ * @public
  */
 export function pandocTableNodes(options: PandocTableNodesOptions): TableNodes {
   const nodes = tableNodes({
