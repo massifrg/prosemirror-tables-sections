@@ -47,6 +47,9 @@ jobs:
       - run: npm run build_readme
         if: steps.version.outputs.published == 'false'
 
+      - run: npm run build_pandocdemo
+        if: steps.version.outputs.published == 'false'
+
       - name: Publish package
         if: steps.version.outputs.published == 'false'
         run: npm publish --access public
