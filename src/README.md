@@ -22,25 +22,35 @@ but it's generic enough to support any table with an optional caption, an
 optional head (`thead`), one or more table bodies (`tbody`) and an optional foot
 (`tfoot`).
 
-Since version 0.8.0 there are a specific schema and commands for pandoc tables.
+Since version 0.8.0 there are specific commands and a schema for pandoc tables.
 
 ## Changelog
 
 Version 0.8.0
 
 This version adds a Pandoc-specific table schema and API. Use
-`pandocTableNodes` to store column alignments and relative widths in Pandoc
-column specifications, and body header metadata in `headerRows` and
-`rowHeadColumns`. The `pandocColumnResizing` plugin and
-`setRelativeColumnWidths` command updates the relative column widths.
-The rendered overall table width is calculated at runtime and constrained to
-the available container width; it is not persisted in the document.
+`pandocTableNodes` to validate and store column alignment and relative width in
+each `colspec`, plus `headerRows` and `rowHeadColumns` metadata on each body.
+`pandocColumnResizing` provides Pandoc-aware rendering and resizing, resolving
+cell alignment from the cell, its column, and the plugin default. Rendered table
+width is constrained to the available container and remains runtime-only.
+`fitPandocTableWidth` refits the selected table's view to its container without
+changing the editor document.
 
-The Pandoc API also adds commands to set cell and column alignment, adjust body
-header rows and row-head columns, and set those counts directly with
-`setTableBodyHeadRows` and `setTableBodyRowHeadColumns`. These commands enforce the body
-dimensions' valid ranges. `fixPandocTable` repairs table structure and makes
-header-cell types match the table head, foot, and body header metadata.
+The commands `setRelativeColumnWidths`, `setCellAlignment`, and
+`setColumnAlignment` update the selected table's widths and alignment metadata.
+`increaseTableBodyHeaderRows`, `decreaseTableBodyHeaderRows`,
+`increaseTableBodyRowHeadColumns`, and `decreaseTableBodyRowHeadColumns`
+adjust header counts on the body containing the selection. The
+`setTableBodyHeadRows` and `setTableBodyRowHeadColumns` commands set those
+counts directly. Header counts stay within the body's row and table column
+limits, and the commands return `false` at their limits or for invalid values.
+`fixPandocTable` repairs table structure, ensures table-head and table-foot
+cells are header cells, and makes body cell types match the configured header
+rows and row-head columns.
+
+The Pandoc demo (`npm run build_pandocdemo`) uses the standard demo content and
+exposes these Pandoc commands in its Table menu.
 
 The Pandoc demo is available with `npm run build_pandocdemo`; it includes the
 same example content as the standard demo and a Table menu for Pandoc-specific
