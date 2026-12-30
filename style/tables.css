@@ -26,6 +26,13 @@
   box-sizing: border-box;
   position: relative;
 }
+.ProseMirror thead > tr > th,
+.ProseMirror tfoot > tr > th {
+  background: #c0c0c0;
+}
+.ProseMirror tbody > tr > th {
+  background: #f0f0f0;
+}
 .ProseMirror .column-resize-handle {
   position: absolute;
   right: -2px;
