@@ -15,6 +15,7 @@ import {
   updatePandocColumns,
 } from './pandoctableview';
 import { getColgroupWidths } from './tableview';
+import { normalizePandocBodyHeaderCells } from './pandocfix';
 
 /**
  * @public
@@ -151,7 +152,7 @@ export function pandocColumnResizing({
       const types = tableNodeTypes(state.schema);
       state.doc.descendants((node, pos) => {
         if (node.type.spec.tableRole === 'table') {
-          normalizeBodyHeaderCells(
+          normalizePandocBodyHeaderCells(
             tr,
             node,
             pos,
@@ -253,53 +254,6 @@ function cssAlignment(alignment: PandocAlignment): string {
       return 'center';
     default:
       return '';
-  }
-}
-
-function normalizeBodyHeaderCells(
-  tr: Transaction,
-  table: ProsemirrorNode,
-  tablePos: number,
-  cellType: ProsemirrorNode['type'] | undefined,
-  headerCellType: ProsemirrorNode['type'] | undefined,
-): void {
-  if (!cellType || !headerCellType) return;
-  const map = TableMap.get(table);
-  let sectionStartRow = 0;
-  for (let sectionIndex = 0; sectionIndex < table.childCount; sectionIndex++) {
-    const section = table.child(sectionIndex);
-    const role = section.type.spec.tableRole;
-    if (role === 'body') {
-      const headerRows = Math.max(0, section.attrs.headerRows || 0);
-      const rowHeadColumns = Math.max(0, section.attrs.rowHeadColumns || 0);
-      const visited = new Set<number>();
-      for (
-        let row = sectionStartRow;
-        row < sectionStartRow + section.childCount;
-        row++
-      ) {
-        for (let column = 0; column < map.width; column++) {
-          const offset = map.map[row * map.width + column];
-          if (visited.has(offset)) continue;
-          visited.add(offset);
-          const rect = map.findCell(offset);
-          if (rect.top < sectionStartRow) continue;
-
-          const shouldBeHeader =
-            rect.top < sectionStartRow + headerRows ||
-            rect.left < rowHeadColumns;
-          const cell = table.nodeAt(offset);
-          if (!cell) continue;
-          const targetType = shouldBeHeader ? headerCellType : cellType;
-          if (cell.type !== targetType) {
-            tr.setNodeMarkup(tablePos + 1 + offset, targetType, cell.attrs);
-          }
-        }
-      }
-    }
-    if (role === 'body' || role === 'head' || role === 'foot') {
-      sectionStartRow += section.childCount;
-    }
   }
 }
 

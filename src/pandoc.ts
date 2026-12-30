@@ -15,10 +15,16 @@ export type {
 } from './pandocschema';
 export {
   setPandocCellAlignment,
-  setPandocComputedStyleColumnWidths,
   setPandocColumnAlignment,
   setPandocRelativeColumnWidths,
+  increasePandocBodyHeaderRows,
+  decreasePandocBodyHeaderRows,
+  increasePandocBodyRowHeadColumns,
+  decreasePandocBodyRowHeadColumns,
+  setHeadRows,
+  setRowHeadColumns,
 } from './pandoccommands';
+export { fixPandocTable } from './pandocfix';
 export {
   PandocTableView,
   resolvePandocCellAlignment,

@@ -40,8 +40,11 @@ import {
   pandocTableNodes,
   setPandocCellAlignment,
   setPandocColumnAlignment,
-  setPandocComputedStyleColumnWidths,
   setPandocRelativeColumnWidths,
+  increasePandocBodyHeaderRows,
+  decreasePandocBodyHeaderRows,
+  increasePandocBodyRowHeadColumns,
+  decreasePandocBodyRowHeadColumns,
 } from '../src/pandoc';
 
 const schema = new Schema({
@@ -66,10 +69,6 @@ function item(label: string, command: Command): MenuItem {
 
 const tableMenu = [
   item(
-    'Set column widths with getComputedStyle',
-    setPandocComputedStyleColumnWidths,
-  ),
-  item(
     'Set column widths to 20%, 60%, 20%',
     setPandocRelativeColumnWidths([0.2, 0.6, 0.2]),
   ),
@@ -80,6 +79,10 @@ const tableMenu = [
   item('Insert body before', addBodyBefore),
   item('Insert body after', addBodyAfter),
   item('Make new body with selected rows', makeBody),
+  item('Increase body header rows', increasePandocBodyHeaderRows),
+  item('Decrease body header rows', decreasePandocBodyHeaderRows),
+  item('Increase body header columns', increasePandocBodyRowHeadColumns),
+  item('Decrease body header columns', decreasePandocBodyRowHeadColumns),
   item('Make head with selected rows', makeHead),
   item('Make foot with selected rows', makeFoot),
   item('Insert column before', addColumnBefore),

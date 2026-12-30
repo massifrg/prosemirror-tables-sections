@@ -1,8 +1,9 @@
-import { Command } from 'prosemirror-state';
+import { Command, EditorState } from 'prosemirror-state';
 import { CellSelection } from './cellselection';
 import { TableMap } from './tablemap';
 import { isInTable, selectionCell } from './util';
 import { normalizePandocColSpecs, PandocAlignment } from './pandocschema';
+import { fixPandocTable } from './pandocfix';
 
 /**
  * Set the alignment on the current cell or every cell in a cell selection.
@@ -100,73 +101,107 @@ export function setPandocRelativeColumnWidths(
   };
 }
 
-/**
- * Set Pandoc column widths to the proportions currently rendered by the
- * browser. A column selection limits the update to the selected columns.
- */
-export const setPandocComputedStyleColumnWidths: Command = (
-  state,
-  dispatch,
-  view,
-) => {
-  if (!isInTable(state)) return false;
-  if (!dispatch || !view) return true;
+function changePandocBodyHeaderCount(
+  attribute: 'headerRows' | 'rowHeadColumns',
+  amount: -1 | 1,
+): Command {
+  return (state, dispatch) => {
+    const context = selectedPandocBody(state);
+    if (!context) return false;
+    const max =
+      attribute === 'headerRows'
+        ? context.body.childCount
+        : TableMap.get(context.table).width;
+    const current = context.body.attrs[attribute];
+    if (
+      typeof current !== 'number' ||
+      !Number.isInteger(current) ||
+      current < 0 ||
+      current > max ||
+      (amount < 0 && current === 0) ||
+      (amount > 0 && current === max)
+    ) {
+      return false;
+    }
 
-  const cell = selectionCell(state);
-  const table = cell.node(-2);
-  const tableStart = cell.start(-2);
-  const map = TableMap.get(table);
-  const selectedRect =
-    state.selection instanceof CellSelection && state.selection.isColSelection()
-      ? map.rectBetween(
-          state.selection.$anchorCell.pos - tableStart,
-          state.selection.$headCell.pos - tableStart,
-        )
-      : { left: 0, right: map.width };
-  const tableDOM = view
-    .nodeDOM(cell.pos)
-    ?.parentElement?.closest('table') as HTMLTableElement | null;
-  if (!tableDOM) return false;
-  const tableWidth = parseFloat(window.getComputedStyle(tableDOM).width);
-  if (!Number.isFinite(tableWidth) || tableWidth <= 0) return false;
+    return setPandocBodyHeaderCount(attribute, current + amount)(
+      state,
+      dispatch,
+    );
+  };
+}
 
-  const widths: (number | null)[] = Array(map.width).fill(null);
-  const seen = new Set<number>();
-  for (let row = 0; row < map.height; row++) {
-    for (let column = 0; column < map.width; column++) {
-      const offset = map.map[row * map.width + column];
-      if (seen.has(offset)) continue;
-      seen.add(offset);
-      const node = table.nodeAt(offset);
-      const cellDOM = view.nodeDOM(tableStart + offset) as HTMLElement | null;
-      if (!node || !cellDOM) continue;
-      const cellWidth = parseFloat(window.getComputedStyle(cellDOM).width);
-      if (!Number.isFinite(cellWidth) || cellWidth <= 0) continue;
-      const widthPerColumn = cellWidth / node.attrs.colspan;
-      for (
-        let col = column;
-        col < Math.min(column + node.attrs.colspan, map.width);
-        col++
-      ) {
-        if (col >= selectedRect.left && col < selectedRect.right) {
-          widths[col] = widthPerColumn;
-        }
+function selectedPandocBody(state: EditorState) {
+  const $head = state.selection.$head;
+  for (let bodyDepth = $head.depth; bodyDepth > 0; bodyDepth--) {
+    const body = $head.node(bodyDepth);
+    if (body.type.spec.tableRole !== 'body') continue;
+    for (let tableDepth = bodyDepth - 1; tableDepth > 0; tableDepth--) {
+      const table = $head.node(tableDepth);
+      if (table.type.spec.tableRole === 'table') {
+        return {
+          body,
+          bodyPos: $head.before(bodyDepth),
+          table,
+          tablePos: $head.before(tableDepth),
+        };
       }
     }
+    return null;
   }
+  return null;
+}
 
-  const colspecs = normalizePandocColSpecs(table.attrs.colspecs, map.width);
-  let changed = false;
-  for (let column = selectedRect.left; column < selectedRect.right; column++) {
-    const width = widths[column];
-    if (width == null) continue;
-    const colwidth = width / tableWidth;
-    if (colspecs[column].colwidth !== colwidth) {
-      colspecs[column] = { ...colspecs[column], colwidth };
-      changed = true;
+function setPandocBodyHeaderCount(
+  attribute: 'headerRows' | 'rowHeadColumns',
+  value: number,
+): Command {
+  return (state, dispatch) => {
+    const context = selectedPandocBody(state);
+    if (!context) return false;
+    const max =
+      attribute === 'headerRows'
+        ? context.body.childCount
+        : TableMap.get(context.table).width;
+    if (
+      !Number.isInteger(value) ||
+      value < 0 ||
+      value > max ||
+      context.body.attrs[attribute] === value
+    ) {
+      return false;
     }
-  }
-  if (!changed) return false;
-  dispatch(state.tr.setNodeAttribute(tableStart - 1, 'colspecs', colspecs));
-  return true;
-};
+
+    const tr = state.tr.setNodeAttribute(context.bodyPos, attribute, value);
+    const updatedTable = tr.doc.nodeAt(context.tablePos);
+    if (!updatedTable) throw new RangeError('No table found');
+    const fixed = fixPandocTable(state, updatedTable, context.tablePos, tr);
+    if (dispatch) dispatch(fixed || tr);
+    return true;
+  };
+}
+
+export function setHeadRows(count: number): Command {
+  return setPandocBodyHeaderCount('headerRows', count);
+}
+
+export function setRowHeadColumns(count: number): Command {
+  return setPandocBodyHeaderCount('rowHeadColumns', count);
+}
+
+export const increasePandocBodyHeaderRows = changePandocBodyHeaderCount(
+  'headerRows',
+  1,
+);
+export const decreasePandocBodyHeaderRows = changePandocBodyHeaderCount(
+  'headerRows',
+  -1,
+);
+export const increasePandocBodyRowHeadColumns = changePandocBodyHeaderCount(
+  'rowHeadColumns',
+  1,
+);
+export const decreasePandocBodyRowHeadColumns = changePandocBodyHeaderCount(
+  'rowHeadColumns',
+  -1,
+);
