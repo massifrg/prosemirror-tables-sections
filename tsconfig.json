@@ -4,6 +4,7 @@
     "target": "es2020",
     "lib": ["es6", "dom", "es2017.object"],
     "types": [],
+    "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
     "sourceMap": true,
