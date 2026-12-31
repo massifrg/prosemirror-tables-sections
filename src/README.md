@@ -26,6 +26,17 @@ Since version 0.8.0 there are specific commands and a schema for pandoc tables.
 
 ## Changelog
 
+Version 0.8.1
+
+Fixes a duplicate `CellSelection` registration when both the root entry point and
+`@massifrg/prosemirror-tables-sections/pandoc` were imported. Previously each
+bundle embedded its own copy of `CellSelection`, so `Selection.jsonID("cell")`
+was registered twice and a `CellSelection` created through the root API was not
+an instance of the class used by the Pandoc commands. Both entry points, in ESM
+and CommonJS, now share a single `CellSelection` implementation, so selections
+created from either one work with the commands of the other, and deserialize
+correctly.
+
 Version 0.8.0
 
 This version adds a Pandoc-specific table schema and API. Use
